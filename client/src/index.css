@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: "Inter", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
