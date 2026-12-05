@@ -1,0 +1,22 @@
+### Create a task
+POST http://localhost:5000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Submit DBMS assignment",
+  "description": "Chapter 4 to 6, due this week"
+}
+
+### Get all tasks
+GET http://localhost:5000/api/tasks
+
+### Update a task (mark as done)
+PUT http://localhost:5000/api/tasks/6b13afcd1e2d1441d3b4e826
+Content-Type: application/json
+
+{
+  "status": "done"
+}
+
+### Delete a task
+DELETE http://localhost:5000/api/tasks/6b13afcd1e2d1441d3b4e826
