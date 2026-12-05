@@ -7,6 +7,33 @@ Content-Type: application/json
   "description": "Chapter 4 to 6, due this week"
 }
 
+### Create task (AI)
+POST http://localhost:5000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Prepare for DBMS semester exam",
+  "description": "Exam is in 5 days, 6 chapters to revise"
+}
+
+### Create task (AI) - easy
+POST http://localhost:5000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Water the plants",
+  "description": "Just a routine chore"
+}
+
+### Create task (AI) - far away
+POST http://localhost:5000/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Buy a birthday gift",
+  "description": "Friend's birthday is next month, no rush"
+}
+
 ### Get all tasks
 GET http://localhost:5000/api/tasks
 
