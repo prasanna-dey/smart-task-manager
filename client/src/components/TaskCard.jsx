@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Trash2,
   Sparkles,
@@ -5,8 +6,10 @@ import {
   CheckCircle2,
   Circle,
   Loader2,
+  Pencil,
+  Check,
+  X,
 } from "lucide-react";
-import { useState } from "react";
 
 const badge = {
   high: "bg-red-100 text-red-700",
@@ -14,14 +17,32 @@ const badge = {
   low: "bg-green-100 text-green-700",
 };
 
-export default function TaskCard({ task, onToggle, onDelete, onReanalyze }) {
+export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit }) {
   const [analyzing, setAnalyzing] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [title, setTitle] = useState(task.title);
+  const [description, setDescription] = useState(task.description || "");
   const done = task.status === "done";
 
   const handleReanalyze = async () => {
     setAnalyzing(true);
     await onReanalyze(task._id);
     setAnalyzing(false);
+  };
+
+  const startEdit = () => {
+    setTitle(task.title);
+    setDescription(task.description || "");
+    setEditing(true);
+  };
+
+  const saveEdit = async () => {
+    if (!title.trim()) return;
+    setSaving(true);
+    const ok = await onEdit(task._id, { title: title.trim(), description });
+    setSaving(false);
+    if (ok) setEditing(false);
   };
 
   return (
@@ -36,11 +57,45 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze }) {
         </button>
 
         <div className="flex-1 min-w-0">
-          <h3 className={`font-semibold ${done ? "line-through text-slate-400" : "text-slate-800"}`}>
-            {task.title}
-          </h3>
-          {task.description && (
-            <p className="text-sm text-slate-500 mt-1">{task.description}</p>
+          {editing ? (
+            <div className="space-y-2">
+              <input
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+              <textarea
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={saveEdit}
+                  disabled={saving}
+                  className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg disabled:opacity-60"
+                >
+                  {saving ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />}
+                  Save
+                </button>
+                <button
+                  onClick={() => setEditing(false)}
+                  className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-medium px-3 py-1.5 rounded-lg"
+                >
+                  <X size={14} /> Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <h3 className={`font-semibold ${done ? "line-through text-slate-400" : "text-slate-800"}`}>
+                {task.title}
+              </h3>
+              {task.description && (
+                <p className="text-sm text-slate-500 mt-1">{task.description}</p>
+              )}
+            </>
           )}
         </div>
 
@@ -62,6 +117,13 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze }) {
         </span>
 
         <div className="flex gap-1">
+          <button
+            onClick={startEdit}
+            className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"
+            title="Edit"
+          >
+            <Pencil size={18} />
+          </button>
           <button
             onClick={handleReanalyze}
             disabled={analyzing}

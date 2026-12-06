@@ -3,11 +3,19 @@ import { Loader2, Inbox } from "lucide-react";
 import * as api from "../api";
 import TaskForm from "./TaskForm";
 import TaskCard from "./TaskCard";
+import Stats from "./Stats";
+
+const filters = [
+  { key: "all", label: "All" },
+  { key: "todo", label: "To do" },
+  { key: "done", label: "Done" },
+];
 
 export default function TaskManager() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     api
@@ -16,6 +24,9 @@ export default function TaskManager() {
       .catch(() => setError("Could not load tasks. Is the backend running?"))
       .finally(() => setLoading(false));
   }, []);
+
+  const replaceTask = (updated) =>
+    setTasks((prev) => prev.map((t) => (t._id === updated._id ? updated : t)));
 
   const addTask = async (data) => {
     try {
@@ -32,10 +43,20 @@ export default function TaskManager() {
   const toggleTask = async (task) => {
     const status = task.status === "done" ? "todo" : "done";
     try {
-      const updated = await api.updateTask(task._id, { status });
-      setTasks((prev) => prev.map((t) => (t._id === updated._id ? updated : t)));
+      replaceTask(await api.updateTask(task._id, { status }));
     } catch {
       setError("Could not update task.");
+    }
+  };
+
+  const editTask = async (id, data) => {
+    try {
+      replaceTask(await api.updateTask(id, data));
+      setError("");
+      return true;
+    } catch {
+      setError("Could not save changes.");
+      return false;
     }
   };
 
@@ -50,12 +71,25 @@ export default function TaskManager() {
 
   const reanalyze = async (id) => {
     try {
-      const updated = await api.reanalyzeTask(id);
-      setTasks((prev) => prev.map((t) => (t._id === updated._id ? updated : t)));
+      replaceTask(await api.reanalyzeTask(id));
     } catch {
       setError("AI re-analysis failed.");
     }
   };
+
+  const total = tasks.length;
+  const completed = tasks.filter((t) => t.status === "done").length;
+  const highPending = tasks.filter(
+    (t) => t.priority === "high" && t.status !== "done"
+  ).length;
+
+  const visible = tasks.filter((t) => {
+    if (filter === "done") return t.status === "done";
+    if (filter === "todo") return t.status !== "done";
+    return true;
+  });
+
+  const counts = { all: total, todo: total - completed, done: completed };
 
   return (
     <main id="app" className="flex-1 w-full max-w-3xl mx-auto px-4 py-16 scroll-mt-20">
@@ -64,33 +98,54 @@ export default function TaskManager() {
         Add a task and let AI set its priority and deadline.
       </p>
 
+      <Stats total={total} completed={completed} highPending={highPending} />
+
       <TaskForm onAdd={addTask} />
 
       {error && (
         <p className="mt-4 text-sm bg-red-50 text-red-700 rounded-xl px-4 py-3">{error}</p>
       )}
 
-      <div className="mt-8 space-y-4">
+      <div className="mt-8 flex gap-2">
+        {filters.map(({ key, label }) => (
+          <button
+            key={key}
+            onClick={() => setFilter(key)}
+            className={`text-sm font-medium px-4 py-1.5 rounded-full border transition ${
+              filter === key
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            {label} ({counts[key]})
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5 space-y-4">
         {loading && (
           <div className="flex justify-center py-10 text-indigo-600">
             <Loader2 className="animate-spin" size={28} />
           </div>
         )}
 
-        {!loading && tasks.length === 0 && !error && (
+        {!loading && visible.length === 0 && !error && (
           <div className="text-center py-12 text-slate-400">
             <Inbox className="mx-auto mb-2" size={36} />
-            No tasks yet. Add your first one above.
+            {tasks.length === 0
+              ? "No tasks yet. Add your first one above."
+              : "No tasks in this filter."}
           </div>
         )}
 
-        {tasks.map((task) => (
+        {visible.map((task) => (
           <TaskCard
             key={task._id}
             task={task}
             onToggle={toggleTask}
             onDelete={removeTask}
             onReanalyze={reanalyze}
+            onEdit={editTask}
           />
         ))}
       </div>
