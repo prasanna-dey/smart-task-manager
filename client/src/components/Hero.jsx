@@ -4,7 +4,7 @@ import DemoCard from "./DemoCard";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-950">
+    <section className="relative overflow-hidden bg-linear-to-b from-indigo-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-950">
       <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-indigo-200/50 dark:bg-indigo-500/20 blur-3xl" />
       <div className="pointer-events-none absolute top-24 -right-24 h-96 w-96 rounded-full bg-violet-200/50 dark:bg-violet-500/20 blur-3xl" />
 
@@ -15,7 +15,7 @@ export default function Hero() {
 
         <h1 className="mt-6 text-4xl sm:text-6xl font-bold tracking-tight text-slate-900 dark:text-white">
           Let AI decide what to do{" "}
-          <span className="bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">
+          <span className="bg-linear-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">
             first
           </span>
         </h1>

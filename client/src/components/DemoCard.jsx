@@ -49,7 +49,7 @@ export default function DemoCard() {
           {loop.map((s, i) => (
             <div
               key={i}
-              className="w-[21rem] shrink-0 pr-5"
+              className="w-84 shrink-0 pr-5"
               aria-hidden={i >= samples.length}
             >
               <div className="h-full text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg dark:shadow-black/30 p-5 transition-shadow duration-300 hover:shadow-[0_0_24px_rgba(99,102,241,0.3)]">

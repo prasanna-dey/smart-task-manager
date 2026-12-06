@@ -1,8 +1,6 @@
 @import "tailwindcss";
 
-/* stylelint-disable at-rule-no-unknown -- Tailwind CSS v4 directive */
 @custom-variant dark (&:where(.dark, .dark *));
-/* stylelint-enable at-rule-no-unknown */
 
 :root {
   --font-sans: "Inter", sans-serif;

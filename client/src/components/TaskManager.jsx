@@ -93,8 +93,8 @@ export default function TaskManager() {
 
   return (
     <main id="app" className="flex-1 w-full max-w-3xl mx-auto px-4 py-16 scroll-mt-20">
-      <h2 className="text-3xl font-bold text-slate-900">Your Tasks</h2>
-      <p className="text-slate-500 mt-1 mb-6">
+      <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Your Tasks</h2>
+      <p className="text-slate-500 dark:text-slate-400 mt-1 mb-6">
         Add a task and let AI set its priority and deadline.
       </p>
 
@@ -103,7 +103,9 @@ export default function TaskManager() {
       <TaskForm onAdd={addTask} />
 
       {error && (
-        <p className="mt-4 text-sm bg-red-50 text-red-700 rounded-xl px-4 py-3">{error}</p>
+        <p className="mt-4 text-sm bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 rounded-xl px-4 py-3">
+          {error}
+        </p>
       )}
 
       <div className="mt-8 flex gap-2">
@@ -111,10 +113,10 @@ export default function TaskManager() {
           <button
             key={key}
             onClick={() => setFilter(key)}
-            className={`text-sm font-medium px-4 py-1.5 rounded-full border transition ${
+            className={`text-sm font-medium px-4 py-1.5 rounded-full border transition-all duration-300 ${
               filter === key
-                ? "bg-indigo-600 text-white border-indigo-600"
-                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                ? "bg-indigo-600 text-white border-indigo-600 shadow-[0_0_16px_rgba(79,70,229,0.5)]"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/60"
             }`}
           >
             {label} ({counts[key]})
@@ -124,13 +126,13 @@ export default function TaskManager() {
 
       <div className="mt-5 space-y-4">
         {loading && (
-          <div className="flex justify-center py-10 text-indigo-600">
+          <div className="flex justify-center py-10 text-indigo-600 dark:text-indigo-400">
             <Loader2 className="animate-spin" size={28} />
           </div>
         )}
 
         {!loading && visible.length === 0 && !error && (
-          <div className="text-center py-12 text-slate-400">
+          <div className="text-center py-12 text-slate-400 dark:text-slate-500">
             <Inbox className="mx-auto mb-2" size={36} />
             {tasks.length === 0
               ? "No tasks yet. Add your first one above."

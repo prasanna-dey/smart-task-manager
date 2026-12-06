@@ -12,10 +12,13 @@ import {
 } from "lucide-react";
 
 const badge = {
-  high: "bg-red-100 text-red-700",
-  medium: "bg-amber-100 text-amber-700",
-  low: "bg-green-100 text-green-700",
+  high: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+  medium: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+  low: "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300",
 };
+
+const editInput =
+  "w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500";
 
 export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit }) {
   const [analyzing, setAnalyzing] = useState(false);
@@ -46,11 +49,11 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm transition-all duration-300 hover:border-indigo-300 dark:hover:border-indigo-500/60 hover:shadow-[0_0_26px_rgba(99,102,241,0.25)]">
       <div className="flex items-start gap-3">
         <button
           onClick={() => onToggle(task)}
-          className="mt-0.5 text-indigo-600 hover:text-indigo-700"
+          className="mt-0.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
           title="Mark done / undo"
         >
           {done ? <CheckCircle2 size={22} /> : <Circle size={22} />}
@@ -60,12 +63,12 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
           {editing ? (
             <div className="space-y-2">
               <input
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+                className={editInput}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
               <textarea
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                className={`${editInput} text-sm`}
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -81,7 +84,7 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
                 </button>
                 <button
                   onClick={() => setEditing(false)}
-                  className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-medium px-3 py-1.5 rounded-lg"
+                  className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium px-3 py-1.5 rounded-lg"
                 >
                   <X size={14} /> Cancel
                 </button>
@@ -89,22 +92,32 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
             </div>
           ) : (
             <>
-              <h3 className={`font-semibold ${done ? "line-through text-slate-400" : "text-slate-800"}`}>
+              <h3
+                className={`font-semibold ${
+                  done
+                    ? "line-through text-slate-400 dark:text-slate-500"
+                    : "text-slate-800 dark:text-slate-100"
+                }`}
+              >
                 {task.title}
               </h3>
               {task.description && (
-                <p className="text-sm text-slate-500 mt-1">{task.description}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  {task.description}
+                </p>
               )}
             </>
           )}
         </div>
 
-        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full capitalize ${badge[task.priority]}`}>
+        <span
+          className={`text-xs font-semibold px-2.5 py-1 rounded-full capitalize ${badge[task.priority]}`}
+        >
           {task.priority}
         </span>
       </div>
 
-      <div className="mt-4 flex items-center justify-between text-sm text-slate-500">
+      <div className="mt-4 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
         <span className="flex items-center gap-1.5">
           <CalendarClock size={16} />
           {task.deadline
@@ -119,7 +132,7 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
         <div className="flex gap-1">
           <button
             onClick={startEdit}
-            className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"
+            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400"
             title="Edit"
           >
             <Pencil size={18} />
@@ -127,14 +140,14 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
           <button
             onClick={handleReanalyze}
             disabled={analyzing}
-            className="p-2 rounded-lg hover:bg-indigo-50 text-indigo-600 disabled:opacity-60"
+            className="p-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 disabled:opacity-60"
             title="Re-analyze with AI"
           >
             {analyzing ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />}
           </button>
           <button
             onClick={() => onDelete(task._id)}
-            className="p-2 rounded-lg hover:bg-red-50 text-red-500"
+            className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 text-red-500 dark:text-red-400"
             title="Delete"
           >
             <Trash2 size={18} />
@@ -143,7 +156,7 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
       </div>
 
       {task.aiReason && (
-        <p className="mt-3 text-xs bg-indigo-50 text-indigo-700 rounded-lg px-3 py-2 flex gap-2">
+        <p className="mt-3 text-xs bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 rounded-lg px-3 py-2 flex gap-2">
           <Sparkles size={14} className="shrink-0 mt-0.5" />
           {task.aiReason}
         </p>
