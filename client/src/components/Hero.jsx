@@ -1,4 +1,5 @@
 import { Sparkles, ArrowRight, CalendarClock } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function Hero() {
   return (
@@ -24,12 +25,12 @@ export default function Hero() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="#app"
+          <Link
+            to="/tasks"
             className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-3 rounded-xl shadow-lg shadow-indigo-200 transition"
           >
             Get Started <ArrowRight size={18} />
-          </a>
+          </Link>
           <a
             href="#features"
             className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-medium px-6 py-3 rounded-xl border border-slate-200 transition"
