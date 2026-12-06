@@ -16,6 +16,7 @@ const taskSchema = new mongoose.Schema(
     },
     deadline: { type: Date },
     aiReason: { type: String, default: "" },
+    owner: { type: String, required: true, index: true },
   },
   { timestamps: true }
 );

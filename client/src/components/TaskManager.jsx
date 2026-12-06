@@ -34,8 +34,8 @@ export default function TaskManager() {
       setTasks((prev) => [task, ...prev]);
       setError("");
       return true;
-    } catch {
-      setError("Could not add task.");
+    } catch (e) {
+      setError(e.message);
       return false;
     }
   };
@@ -54,8 +54,8 @@ export default function TaskManager() {
       replaceTask(await api.updateTask(id, data));
       setError("");
       return true;
-    } catch {
-      setError("Could not save changes.");
+    } catch (e) {
+      setError(e.message);
       return false;
     }
   };
@@ -72,8 +72,9 @@ export default function TaskManager() {
   const reanalyze = async (id) => {
     try {
       replaceTask(await api.reanalyzeTask(id));
-    } catch {
-      setError("AI re-analysis failed.");
+      setError("");
+    } catch (e) {
+      setError(e.message);
     }
   };
 
