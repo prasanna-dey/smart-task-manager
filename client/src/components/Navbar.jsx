@@ -17,7 +17,7 @@ export default function Navbar() {
           </div>
           <Link
             to="/tasks"
-            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition"
+            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-all duration-300 hover:shadow-[0_0_22px_rgba(79,70,229,0.6)]"
           >
             <ListTodo size={16} /> Your Tasks
           </Link>
