@@ -21,15 +21,27 @@ router.post("/", async (req, res) => {
   res.status(201).json(task);
 });
 
-// UPDATE
+// UPDATE (re-runs AI only when the title or description actually changed)
 router.put("/:id", async (req, res) => {
-  const task = await Task.findByIdAndUpdate(req.params.id, req.body, {
-    returnDocument: "after",
-    runValidators: true,
-  });
+  const task = await Task.findById(req.params.id);
   if (!task) {
     return res.status(404).json({ message: "Task not found" });
   }
+
+  const { title, description } = req.body;
+  const textChanged =
+    (title !== undefined && title.trim() !== task.title) ||
+    (description !== undefined && description !== task.description);
+
+  Object.assign(task, req.body);
+
+  if (textChanged) {
+    const ai = await analyzeTask(task);
+    // fallback result has no deadline, so keep old values if AI failed
+    if (ai.deadline) Object.assign(task, ai);
+  }
+
+  await task.save();
   res.json(task);
 });
 

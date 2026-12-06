@@ -77,7 +77,7 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
                   className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg disabled:opacity-60"
                 >
                   {saving ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />}
-                  Save
+                  {saving ? "Saving & analyzing..." : "Save"}
                 </button>
                 <button
                   onClick={() => setEditing(false)}
