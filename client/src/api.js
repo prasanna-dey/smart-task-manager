@@ -37,3 +37,5 @@ export const createTask = async (data) => (await api.post("/tasks", data)).data;
 export const updateTask = async (id, data) => (await api.put(`/tasks/${id}`, data)).data;
 export const deleteTask = async (id) => (await api.delete(`/tasks/${id}`)).data;
 export const reanalyzeTask = async (id) => (await api.post(`/tasks/${id}/reanalyze`)).data;
+
+export const getAnalytics = async () => (await api.get("/analytics")).data;

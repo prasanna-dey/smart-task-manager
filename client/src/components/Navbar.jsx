@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ListTodo } from "lucide-react";
+import { ListTodo, Activity } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
@@ -8,14 +8,27 @@ export default function Navbar() {
       <nav className="max-w-5xl mx-auto flex items-center justify-between px-4 h-16">
         <Link to="/" className="flex items-center gap-2">
           <img src="/favicon.svg" alt="logo" className="h-8 w-8" />
-          <span className="font-bold text-slate-800 dark:text-slate-100">Smart Task Manager</span>
+          <span className="hidden min-[400px]:inline font-bold text-slate-800 dark:text-slate-100">
+            Smart Task Manager
+          </span>
         </Link>
 
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           <div className="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
             <Link to="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Home</Link>
             <a href="/#features" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Features</a>
+            <Link to="/analytics" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Analytics</Link>
           </div>
+
+          <Link
+            to="/analytics"
+            aria-label="Analytics"
+            title="Analytics"
+            className="sm:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+          >
+            <Activity size={18} />
+          </Link>
+
           <ThemeToggle />
           <Link
             to="/tasks"

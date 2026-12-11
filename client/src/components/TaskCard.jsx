@@ -110,11 +110,18 @@ export default function TaskCard({ task, onToggle, onDelete, onReanalyze, onEdit
           )}
         </div>
 
-        <span
-          className={`text-xs font-semibold px-2.5 py-1 rounded-full capitalize ${badge[task.priority]}`}
-        >
-          {task.priority}
-        </span>
+                <div className="flex flex-col items-end gap-1.5">
+          
+          <span
+            className={`text-xs font-semibold px-2.5 py-1 rounded-full capitalize ${badge[task.priority]}`}
+          >
+            {task.priority}
+          </span>
+          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            {task.category || "Other"}
+          </span>
+        </div>
+
       </div>
 
       <div className="mt-4 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
