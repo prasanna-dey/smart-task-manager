@@ -1,6 +1,6 @@
 # Smart Task Manager with AI Prioritization
 
-A full-stack MERN task manager where a Generative AI model analyzes every task and suggests a **priority level** and a **realistic deadline**, with a short reason for its decision.
+A full-stack MERN task manager where a Generative AI model analyzes every task and suggests a **priority**, a **category** and a **realistic deadline**, with a short reason. An **analytics dashboard** turns the task data into charts and insights.
 
 **Live demo:** https://smart-task-manager-wine-gamma.vercel.app/
 
@@ -10,11 +10,11 @@ A full-stack MERN task manager where a Generative AI model analyzes every task a
 
 ## Features
 
-- **AI priority and deadline:** each new task is sent to Gemini, which returns a priority (low, medium, high), a deadline in days and a one-line reason
+- **AI priority, category and deadline:** each new task is sent to Gemini, which returns a priority (low, medium, high), a category (Study, Work, Personal, Health, Finance, Other), a deadline in days and a one-line reason
+- **Analytics dashboard:** completion rate, total, completed and overdue tasks, tasks by category, **average days planned by AI vs days actually taken** per category, priority split, a 7-day activity chart and auto-generated insights
 - **Auto re-analysis on edit:** changing a task's title or description runs the AI again, while simple changes like marking it done do not
 - **Re-analyze on demand:** one click to run the AI analysis again on any task
-- **Complete CRUD:** create, read, update and delete tasks
-- **Dashboard:** stats for total, completed and high priority pending tasks, plus All, To do and Done filters
+- **Complete CRUD:** create, read, update and delete tasks, with stats and All, To do and Done filters
 - **Per-browser task lists:** every visitor sees only their own tasks, without needing to sign up
 - **Dark and light mode:** follows the system theme on first visit and remembers the choice
 - **Responsive UI:** built with Tailwind CSS, Lucide icons and the Inter font
@@ -22,17 +22,21 @@ A full-stack MERN task manager where a Generative AI model analyzes every task a
 
 ## Screenshots
 
-| Tasks page (dark) | Tasks page (light) |
+| Tasks (dark) | Analytics (dark) |
 | --- | --- |
-| ![Tasks page in dark mode](docs/screenshots/tasks-dark.png) | ![Tasks page in light mode](docs/screenshots/tasks-light.png) |
+| ![Tasks page in dark mode](docs/screenshots/tasks-dark.png) | ![Analytics dashboard in dark mode](docs/screenshots/analytics-dark.png) |
+
+| Tasks (light) | Analytics (light) |
+| --- | --- |
+| ![Tasks page in light mode](docs/screenshots/tasks-light.png) | ![Analytics dashboard in light mode](docs/screenshots/analytics-light.png) |
 
 ## Tech Stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React, Vite, Tailwind CSS, React Router, Axios, Lucide React |
+| Frontend | React, Vite, Tailwind CSS, React Router, Axios, Recharts, Lucide React |
 | Backend | Node.js, Express |
-| Database | MongoDB Atlas with Mongoose |
+| Database | MongoDB Atlas with Mongoose, aggregation pipelines for analytics |
 | AI | Google Gemini API (`@google/genai`) |
 | Hosting | Vercel (frontend), Render (backend) |
 
@@ -43,16 +47,17 @@ Browser (React on Vercel)
         |  REST API + x-visitor-id header
         v
 Express API (Render)  ----->  Gemini API
-        |                     (priority, deadline, reason)
+        |                     (priority, category, deadline, reason)
         v
-MongoDB Atlas
+MongoDB Atlas  ----->  aggregation pipeline  ----->  analytics dashboard
 ```
 
 1. The user adds a task with a title and optional details.
-2. The Express API builds a prompt with the task text and today's date and asks Gemini to reply with JSON only: `priority`, `deadlineDays` and `reason`.
-3. The response is validated. An unknown priority falls back to `medium`, and the number of days is clamped between 1 and 60.
+2. The Express API builds a prompt with the task text and today's date and asks Gemini to reply with JSON only: `priority`, `category`, `deadlineDays` and `reason`.
+3. The response is validated. An unknown priority falls back to `medium`, an unknown category falls back to `Other`, and the number of days is clamped between 1 and 60.
 4. The deadline date is calculated in code from `deadlineDays`, because language models are unreliable at date arithmetic.
-5. The task is saved to MongoDB and returned to the UI.
+5. The task is saved to MongoDB. When a task is marked done, `completedAt` is stored so the real time taken can be measured.
+6. The analytics endpoint runs a MongoDB aggregation (`$match`, `$addFields`, `$facet`, `$group`) to compute completion rate, category-wise planned and actual days, and daily activity. The React dashboard only renders the result.
 
 If the AI call fails, the task is still created with a default priority. A failed re-analysis returns a clear error and keeps the existing values instead of overwriting them.
 
@@ -62,13 +67,15 @@ If the AI call fails, the task is still created with a default priority. A faile
 smart-task-manager/
 ├── client/                 # React + Vite frontend
 │   ├── src/
-│   │   ├── components/     # Navbar, Hero, Features, Footer, TaskManager, TaskForm, TaskCard, Stats, ThemeToggle
+│   │   ├── components/     # Navbar, Hero, Features, Footer, TaskManager, TaskForm,
+│   │   │                   # TaskCard, Stats, Analytics, ThemeToggle
 │   │   ├── api.js          # Axios instance, visitor id header, API helpers
-│   │   └── App.jsx         # Routes: / (landing) and /tasks
-│   └── vercel.json         # SPA rewrite so /tasks works on refresh
+│   │   └── App.jsx         # Routes: / (landing), /tasks and /analytics
+│   └── vercel.json         # SPA rewrite so routes work on refresh
 ├── server/                 # Express backend
 │   ├── models/Task.js      # Mongoose schema
 │   ├── routes/tasks.js     # CRUD and re-analyze routes
+│   ├── routes/analytics.js # Aggregation pipeline for the dashboard
 │   ├── services/ai.js      # Gemini prompt, parsing, validation, fallback
 │   ├── middleware/         # visitor id check and AI rate limiter
 │   └── server.js
@@ -86,24 +93,18 @@ Every request needs an `x-visitor-id` header. The frontend generates it automati
 | PUT | `/api/tasks/:id` | Update a task, re-runs AI if the text changed |
 | POST | `/api/tasks/:id/reanalyze` | Run the AI analysis again |
 | DELETE | `/api/tasks/:id` | Delete a task |
+| GET | `/api/analytics` | Completion rate, category-wise time, priority split and 7-day activity |
 
 ## Run Locally
 
-**Prerequisites:** Node.js 18 or newer, a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and a [Gemini API key](https://aistudio.google.com/).
+You need Node.js 18 or newer, a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and a [Gemini API key](https://aistudio.google.com/).
 
 ```bash
 git clone https://github.com/prasanna-dey/smart-task-manager.git
 cd smart-task-manager
 ```
 
-**1. Backend**
-
-```bash
-cd server
-npm install
-```
-
-Create `server/.env`:
+**Backend:** create `server/.env`, then run:
 
 ```
 PORT=5000
@@ -113,39 +114,33 @@ GEMINI_MODEL=a_current_gemini_flash_model_name
 ```
 
 ```bash
-npm run dev
+cd server && npm install && npm run dev
 ```
 
-**2. Frontend** (in a second terminal)
-
-```bash
-cd client
-npm install
-```
-
-Create `client/.env`:
+**Frontend:** in a second terminal, create `client/.env`, then run:
 
 ```
 VITE_API_URL=http://localhost:5000/api
 ```
 
 ```bash
-npm run dev
+cd client && npm install && npm run dev
 ```
 
 Open http://localhost:5173.
 
 ## Deployment Notes
 
-- **Frontend:** deployed on Vercel with the root directory set to `client`. `VITE_API_URL` points to the Render backend and ends with `/api`.
-- **Backend:** deployed on Render with the root directory set to `server`, build command `npm install` and start command `npm start`. Secrets are stored as environment variables and never committed.
-- **Database:** MongoDB Atlas allows connections from the hosting provider.
-- **Region:** the backend runs in a US region because the Gemini API rejected requests coming from the Singapore server IP with a "location not supported" error.
+- **Frontend:** Vercel, root directory `client`. `VITE_API_URL` points to the Render backend and ends with `/api`.
+- **Backend:** Render, root directory `server`, build command `npm install`, start command `npm start`. Secrets are environment variables and are never committed.
+- **Database:** MongoDB Atlas, with network access allowed for the hosting provider.
+- **Region:** the backend runs in a US region because the Gemini API rejected requests from the Singapore server IP with a "location not supported" error.
 
 ## Design Decisions
 
-- **No login:** authentication was out of scope for this project, so each browser gets a random visitor id and the API filters every query by it. Replacing the id with a user id from a JWT would be the next step.
+- **No login:** authentication was out of scope, so each browser gets a random visitor id and the API filters every query by it. Replacing it with a user id from a JWT would be the next step.
 - **Rate limiting:** AI-backed routes are limited per IP to protect the free API quota.
+- **Analytics in the database:** the numbers are computed with MongoDB aggregation instead of in the browser, so the frontend stays simple and the logic scales with the data.
 - **Model name in config:** the Gemini model is read from an environment variable, so a deprecated model can be swapped without changing code.
 
 ## Author
