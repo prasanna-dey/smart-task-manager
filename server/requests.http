@@ -47,3 +47,8 @@ Content-Type: application/json
 
 ### Delete a task
 DELETE http://localhost:5000/api/tasks/6b13afcd1e2d1441d3b4e826
+
+
+### Analytics
+GET http://localhost:5000/api/analytics
+x-visitor-id: 89a5017f-6037-4adf-bfed-0e941416df10

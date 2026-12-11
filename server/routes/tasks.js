@@ -46,7 +46,11 @@ router.put("/:id", aiLimiter, async (req, res) => {
 
   if (title !== undefined) task.title = title.trim();
   if (description !== undefined) task.description = description;
-  if (status !== undefined) task.status = status;
+    if (status !== undefined) {
+      task.status = status;
+      // remember when the task was finished, clear it if it is reopened
+      task.completedAt = status === "done" ? task.completedAt || new Date() : undefined;
+    }
 
   if (textChanged) {
     const ai = await analyzeTask(task);

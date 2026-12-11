@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+export const CATEGORIES = ["Study", "Work", "Personal", "Health", "Finance", "Other"];
+
 const taskSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
@@ -14,7 +16,9 @@ const taskSchema = new mongoose.Schema(
       enum: ["low", "medium", "high"],
       default: "medium",
     },
+    category: { type: String, enum: CATEGORIES, default: "Other" },
     deadline: { type: Date },
+    completedAt: { type: Date },
     aiReason: { type: String, default: "" },
     owner: { type: String, required: true, index: true },
   },

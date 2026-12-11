@@ -6,6 +6,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import taskRoutes from "./routes/tasks.js";
+import analyticsRoutes from "./routes/analytics.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -17,6 +18,7 @@ app.get("/", (req, res) => {
   res.send("API running");
 });
 app.use("/api/tasks", taskRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 const PORT = process.env.PORT || 5000;
 
